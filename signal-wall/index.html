@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIGNAL//WALL · The Z Dev Labs</title>
+<meta name="description" content="An animated wallpaper for Windows and Mac that takes its colors from the album art of whatever's playing. Try it in your browser.">
+<link rel="canonical" href="https://labs.thezdev.com/signal-wall/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SIGNAL//WALL">
+<meta property="og:description" content="An animated wallpaper for Windows and Mac that takes its colors from the album art of whatever's playing.">
+<meta property="og:url" content="https://labs.thezdev.com/signal-wall/">
+<meta property="og:image" content="https://labs.thezdev.com/img/signal-wall-og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"%3E%3Crect width="32" height="32" rx="7" fill="%233A7D7B"/%3E%3Cpath d="M7 19v-6M12 23V9M17 20v-8M22 25V7M27 18v-4" stroke="%23fff" stroke-width="2.6" stroke-linecap="round" transform="translate(-1 0)"/%3E%3C/svg%3E'>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f7; --surface: #fcfcfb; --raised: #ffffff;
+    --ink: #0b0b0b; --ink-2: #52514e; --muted: #6b6a65;
+    --grid: #e1e0d9; --border: rgba(11, 11, 11, 0.10); --border-strong: rgba(11, 11, 11, 0.18);
+    --accent: #2f6b69; --accent-bg: #eaf4f4; --brand: #3a7d7b; --on-accent: #ffffff;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 24px 60px -24px rgba(0, 0, 0, 0.3);
+    --radius: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0d0d0d; --surface: #1a1a19; --raised: #222220;
+      --ink: #f0efec; --ink-2: #c3c2b7; --muted: #9a988f;
+      --grid: #2c2c2a; --border: rgba(255, 255, 255, 0.10); --border-strong: rgba(255, 255, 255, 0.2);
+      --accent: #6cc0bc; --accent-bg: #1d3433; --brand: #6cc0bc; --on-accent: #0d0d0d;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 24px 60px -24px rgba(0, 0, 0, 0.8);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .crumbs { padding: 24px 0 0; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 10px; color: var(--ink-2); }
+  .crumbs a { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
+  .crumbs a:hover { color: var(--ink); }
+  .crumbs i { width: 22px; height: 22px; border-radius: 6px; background: #3a7d7b; color: #fff; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 13px; }
+  .crumbs span { color: var(--muted); }
+  header { padding: 40px 0 32px; }
+  h1 { font-size: clamp(32px, 5vw, 44px); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 14px; }
+  h2 { font-size: 22px; letter-spacing: -0.01em; margin: 0 0 12px; }
+  .lede { color: var(--ink-2); font-size: 18px; max-width: 36em; margin: 0; }
+
+  .stage { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: #06080e; box-shadow: var(--shadow); }
+  /* The wallpaper lays itself out for a desktop, so it renders at 1600x900 and is scaled to fit. */
+  .stage iframe { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; border: 0; transform-origin: 0 0; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: 16px 0 0; }
+  .group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; border: 0; margin: 0; padding: 0; min-width: 0; }
+  .group legend { float: left; padding: 0; margin-right: 6px; font-size: 14px; color: var(--muted); }
+  button, .btn { font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1; min-height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--raised); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  button:hover, .btn:hover { border-color: var(--accent); }
+  button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .end { margin-left: auto; display: flex; gap: 6px; }
+  .note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 56px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+  .card p, .card ul { margin: 0 0 16px; color: var(--ink-2); }
+  .card ul { padding-left: 1.2em; }
+  .card li + li { margin-top: 6px; }
+  .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+  .wide { grid-column: 1 / -1; }
+  footer { padding: 48px 0 64px; color: var(--muted); font-size: 14px; }
+  footer a { color: var(--ink-2); }
+  @media (max-width: 700px) {
+    .cols { grid-template-columns: 1fr; margin-top: 40px; }
+    .end { margin-left: 0; }
+    button, .btn { min-height: 44px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href="../"><i aria-hidden="true">Z</i>Labs</a><span aria-hidden="true">/</span>SIGNAL//WALL
+  </nav>
+  <header>
+    <h1>A wallpaper that changes color with the song.</h1>
+    <p class="lede">SIGNAL//WALL is an animated desktop wallpaper for Windows and Mac. It takes its colors from the album art of whatever's playing, and the bars move with the music.</p>
+  </header>
+
+  <main>
+    <section aria-label="Live demo">
+      <div class="stage" id="stage">
+        <iframe id="demo" title="SIGNAL//WALL running in demo mode" src="demo/index.html?source=demo&amp;scene=vice&amp;bottomInset=24"></iframe>
+      </div>
+      <div class="controls">
+        <fieldset class="group" id="scenes">
+          <legend>Scene</legend>
+          <button type="button" data-v="vice" aria-pressed="true">Vice Sunset</button>
+          <button type="button" data-v="arena" aria-pressed="false">Arena</button>
+          <button type="button" data-v="rain" aria-pressed="false">Glyph Rain</button>
+          <button type="button" data-v="circuit" aria-pressed="false">Circuit</button>
+        </fieldset>
+        <fieldset class="group" id="viz">
+          <legend>Bars</legend>
+          <button type="button" data-v="mirror" aria-pressed="true">Mirror</button>
+          <button type="button" data-v="spectrum" aria-pressed="false">Spectrum</button>
+          <button type="button" data-v="wave" aria-pressed="false">Wave</button>
+          <button type="button" data-v="ring" aria-pressed="false">Halo</button>
+        </fieldset>
+        <div class="end">
+          <button type="button" id="pause">Pause</button>
+          <a class="btn" href="demo/index.html?source=demo" target="_blank" rel="noopener">Full window</a>
+        </div>
+      </div>
+      <p class="note">This is the real wallpaper running in your browser. The songs, covers and system stats are made up, a new song comes on every 14 seconds, and there's no sound, so the bars are simulated. Installed, it follows your own music.</p>
+    </section>
+
+    <div class="cols">
+      <section class="card">
+        <h2>Windows</h2>
+        <p>Runs in Lively Wallpaper, which is free. Download the zip and drag it onto Lively's window. It picks up Spotify, browsers and most other players.</p>
+        <p><a class="btn" href="https://github.com/mnmilford/my-lively-wallpaper/releases/latest/download/SIGNAL-WALL.zip">Download for Windows</a></p>
+      </section>
+      <section class="card">
+        <h2>Mac</h2>
+        <p>Runs in Plash, which is free, plus a small helper that installs with one line in Terminal. It picks up Spotify and Apple Music. The live bars need macOS 14.2 or later.</p>
+        <p><a class="btn" href="https://github.com/mnmilford/my-lively-wallpaper#install-on-mac-plash">Mac install steps</a></p>
+      </section>
+      <section class="card wide">
+        <h2>What it does</h2>
+        <ul>
+          <li>Pulls a palette from each album cover and eases the whole desktop into it over a couple of seconds.</li>
+          <li>Has four scenes. Lock one or let them rotate.</li>
+          <li>Shows a clock, what's playing, and system stats.</li>
+          <li>Stays calm. Nothing blinks, and only the bars move at the speed of the music.</li>
+          <li>Runs on your machine. There's no account or login.</li>
+        </ul>
+        <p>The code is on <a href="https://github.com/mnmilford/my-lively-wallpaper">GitHub</a> under the MIT license.</p>
+      </section>
+    </div>
+  </main>
+  <footer>
+    Built by Michael Milford with AI agents · <a href="../">All builds</a> · <a href="https://github.com/mnmilford/my-lively-wallpaper">Code</a>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+  const stage = document.getElementById('stage'), frame = document.getElementById('demo'), pauseBtn = document.getElementById('pause');
+  const fit = () => { frame.style.transform = 'scale(' + stage.clientWidth / 1600 + ')'; };
+  new ResizeObserver(fit).observe(stage); fit();
+
+  const app = () => frame.contentWindow && frame.contentWindow.SW;
+  let userPaused = matchMedia('(prefers-reduced-motion: reduce)').matches, visible = true;
+
+  function applyPause() {
+    const w = frame.contentWindow;
+    if (w && w.livelyWallpaperPlaybackChanged) w.livelyWallpaperPlaybackChanged(JSON.stringify({ IsPaused: userPaused || !visible }));
+    pauseBtn.textContent = userPaused ? 'Play' : 'Pause';
+  }
+  function group(id, key) {
+    const buttons = [...document.querySelectorAll('#' + id + ' button')];
+    const mark = v => buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+    buttons.forEach(b => b.addEventListener('click', () => {
+      if (!app()) return;
+      app().set(key, b.dataset.v);
+      if (userPaused) { userPaused = false; applyPause(); }   // picking something means they want to see it
+    }));
+    return mark;
+  }
+  const markScene = group('scenes', 'scene'), markViz = group('viz', 'vizStyle');
+
+  function ready() {
+    if (!app() || ready.done) return;
+    ready.done = true;
+    // the wallpaper has its own scene buttons, so follow its settings instead of tracking clicks here
+    app().on('config', ({ key, value }) => { if (key === 'scene') markScene(value); if (key === 'vizStyle') markViz(value); });
+    // with reduced motion on, let it paint the first song and then hold still
+    if (userPaused) setTimeout(applyPause, 1500); else applyPause();
+  }
+  // No music here, so make up 128 levels with a steady beat and feed them in where the real audio would go.
+  const levels = new Array(128);
+  setInterval(() => {
+    const w = frame.contentWindow;
+    if (!ready.done || userPaused || !visible || document.hidden) return;
+    const t = performance.now() / 1000, beat = (t * 112 / 60) % 1, bar = Math.floor(t * 112 / 60) % 4;
+    const kick = Math.exp(-beat * 5), snare = bar % 2 ? Math.exp(-beat * 7) : 0, swell = 0.75 + 0.25 * Math.sin(t * 0.4);
+    for (let i = 0; i < 128; i++) {
+      const x = i / 128;
+      const low = kick * Math.exp(-x * 22), mid = (0.3 + 0.35 * snare) * Math.exp(-Math.pow((x - 0.22) / 0.2, 2)) * (0.6 + 0.4 * Math.sin(t * 2.3 + i * 0.7));
+      const high = 0.14 * Math.exp(-((beat * 2) % 1) * 4) * (0.5 + 0.5 * Math.sin(t * 3.1 + i * 1.9));
+      levels[i] = 0.4 * swell * (0.08 + low + mid + high);
+    }
+    w.livelyAudioListener(levels);
+  }, 40);
+
+  frame.addEventListener('load', ready);
+  if (frame.contentDocument && frame.contentDocument.readyState === 'complete') ready();
+
+  pauseBtn.addEventListener('click', () => { userPaused = !userPaused; applyPause(); });
+  if (userPaused) pauseBtn.textContent = 'Play';
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (ready.done) applyPause(); }).observe(stage);
+})();
+</script>
+</body>
+</html>
