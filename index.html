@@ -38,10 +38,14 @@
   a { color: var(--accent); text-underline-offset: 2px; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
   .wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
-  header { padding: 72px 0 40px; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding: 24px 0 0; }
+  .sites { display: flex; gap: 24px; font-size: 14px; }
+  .sites a { color: var(--ink-2); text-decoration: none; }
+  .sites a:hover { color: var(--ink); }
+  header { padding: 40px 0; }
   .mark { display: inline-flex; align-items: center; gap: 10px; font-weight: 650; color: var(--ink-2); font-size: 14px; letter-spacing: 0.02em; }
   .mark i { width: 26px; height: 26px; border-radius: 7px; background: var(--brand); color: #fff; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 15px; }
-  h1 { font-size: clamp(32px, 5vw, 44px); line-height: 1.1; letter-spacing: -0.02em; margin: 20px 0 14px; }
+  h1 { font-size: clamp(32px, 5vw, 44px); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 14px; }
   .lede { color: var(--ink-2); font-size: 18px; max-width: 34em; margin: 0; }
   .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
   .builds { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
@@ -59,7 +63,7 @@
   footer { padding: 56px 0 64px; color: var(--muted); font-size: 14px; }
   footer a { color: var(--ink-2); }
   @media (max-width: 640px) {
-    header { padding: 48px 0 28px; }
+    header { padding: 28px 0; }
     .build { grid-template-columns: 1fr; }
     .build img.whole { border-width: 1px 0 0; border-radius: 0; }
     .build img { border-left: 0; border-top: 1px solid var(--border); aspect-ratio: 16 / 10; }
@@ -69,8 +73,11 @@
 </head>
 <body>
 <div class="wrap">
-  <header>
+  <div class="top">
     <div class="mark"><i aria-hidden="true">Z</i>The Z Dev Labs</div>
+    <nav class="sites" aria-label="Michael's other sites"><a href="https://thezdev.com">Portfolio</a><a href="https://blog.thezdev.com">Blog</a><a href="https://github.com/mnmilford">GitHub</a></nav>
+  </div>
+  <header>
     <h1>Small builds, mostly for me.</h1>
     <p class="lede">Each one solves a real problem I had. I decide what it should do and how it should feel, AI agents write the code, and none of it comes with a maintenance plan.</p>
   </header>

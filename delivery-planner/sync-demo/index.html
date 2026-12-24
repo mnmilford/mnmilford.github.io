@@ -38,7 +38,11 @@
   a { color: var(--accent); text-underline-offset: 2px; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-  .crumbs { padding: 24px 0 0; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 10px; color: var(--ink-2); }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding: 24px 0 0; }
+  .sites { display: flex; gap: 24px; font-size: 14px; }
+  .sites a { color: var(--ink-2); text-decoration: none; }
+  .sites a:hover { color: var(--ink); }
+  .crumbs { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 10px; color: var(--ink-2); }
   .crumbs a { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
   .crumbs a:hover { color: var(--ink); }
   .crumbs i { width: 22px; height: 22px; border-radius: 6px; background: #3a7d7b; color: #fff; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 13px; }
@@ -114,9 +118,12 @@
 </head>
 <body>
 <div class="wrap">
-  <nav class="crumbs" aria-label="Breadcrumb">
-    <a href="../../"><i aria-hidden="true">Z</i>Labs</a><span aria-hidden="true">/</span><a href="../">Delivery Planner</a><span aria-hidden="true">/</span>Sync demo
-  </nav>
+  <div class="top">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="../../"><i aria-hidden="true">Z</i>Labs</a><span aria-hidden="true">/</span><a href="../">Delivery Planner</a><span aria-hidden="true">/</span>Sync demo
+    </nav>
+    <nav class="sites" aria-label="Michael's other sites"><a href="https://thezdev.com">Portfolio</a><a href="https://blog.thezdev.com">Blog</a><a href="https://github.com/mnmilford">GitHub</a></nav>
+  </div>
   <header>
     <h1>Sync two plans without losing anyone's work.</h1>
     <p class="lede">This is a demo of the sync behind <a href="../">Delivery Planner</a>, an app I built at work. The project manager keeps a plan. The team works from a board. It's Tuesday morning, and both have changed since last night's sync. Press Sync and see what happens to each edit.</p>
