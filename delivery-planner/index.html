@@ -49,6 +49,13 @@
   .lede { color: var(--ink-2); font-size: 18px; max-width: 36em; margin: 0; }
   h3 { font-size: 15px; margin: 0 0 4px; }
   .facts { margin: 20px 0 0; color: var(--muted); font-size: 14px; }
+  .film { margin: 28px 0 24px; }
+  .film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #0c0f0e; border-radius: var(--radius); box-shadow: var(--shadow); }
+  .film > p, .film summary { font-size: 14px; color: var(--ink-2); }
+  .film > p { margin: 12px 0 4px; }
+  .film summary { cursor: pointer; width: fit-content; padding: 4px 0; }
+  .film ol { margin: 8px 0 0; padding-left: 30px; max-width: 72ch; color: var(--ink-2); }
+  .film li { margin: 6px 0; }
   .about { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 40px; margin: 28px 0 0; color: var(--ink-2); }
   .about p { margin: 0; }
   .about .note { grid-column: 1 / -1; font-size: 14px; border-left: 3px solid var(--brand); padding: 2px 0 2px 14px; }
@@ -113,11 +120,32 @@
   <header>
     <h1>Delivery Planner</h1>
     <p class="lede">A project planning app I built at BusinessNext for the team that runs customer implementations. It plans the work, stays in step with Azure DevOps, and shows when a project is drifting from what was agreed.</p>
+    <div class="film">
+      <video controls playsinline preload="none" width="1920" height="1080" poster="video/delivery-planner.jpg" src="video/delivery-planner.mp4" aria-label="Delivery Planner in 98 seconds" aria-describedby="film-text"></video>
+      <p>98 seconds, with music and no voice. It works with the sound off.</p>
+      <details id="film-text">
+        <summary>Read it instead</summary>
+        <ol>
+          <li>Fourteen shops need new tills. That's 37 tasks for five people. Will it all be done by January 22?</li>
+          <li><b>Delivery Planner.</b> The project planning app I built at BusinessNext. This is the real app. The projects in it are made up.</li>
+          <li><b>Templates.</b> Start from work the team has done before.</li>
+          <li><b>Plan.</b> Change one estimate, and every date after it moves.</li>
+          <li><b>Baseline.</b> Once everyone agrees, freeze the dates.</li>
+          <li><b>Gantt.</b> The gray bars are what we agreed. Then one task takes three extra days, and everything behind it moves. Red is late. The new finish is January 27. It's only December 1, so there's time to act.</li>
+          <li><b>DevOps sync.</b> The team updates Azure DevOps all day. The app sums up what changed, and shows every change before it comes in. Edits you haven't sent are safe. If both sides changed the same thing, you pick.</li>
+          <li><b>Stand-up.</b> Each morning starts with what's late, and what's waiting on it.</li>
+          <li><b>Status Report.</b> Every week, the customer gets a clean copy. Same project, without the internal details.</li>
+          <li><b>Home.</b> Every project, on one page. The ones that need help come first. One project's report says Green, and it's 16 days late.</li>
+          <li>It started as a way to set up new projects. I kept adding what the team needed next, and they ended up using it every day.</li>
+          <li>I decided what to build, wrote the specs, and reviewed every change. AI agents wrote the code. 78 releases. More than 700 automated tests.</li>
+        </ol>
+      </details>
+    </div>
     <p class="facts">August to December 2026 · 78 releases in 12 weeks · 700+ automated tests · used daily by the implementation team</p>
     <div class="about">
       <p>It started small. We laid out each new project in an Excel workbook, uploaded it to Azure DevOps as the starting structure, and that was the workbook's whole job. The app was only meant to make that step easier.</p>
       <p>Then the team started using it every day, and I kept seeing what we needed next. I decided what to build, wrote the specs, directed AI coding agents, and reviewed every change.</p>
-      <p class="note">These are screenshots of the real app, where it's labeled WBS Planner (WBS is short for work breakdown structure). The companies, people and projects in them are all made up. The app belongs to BusinessNext, and I left its logo out of the screenshots.</p>
+      <p class="note">The video and screenshots show the real app, where it's labeled WBS Planner (WBS is short for work breakdown structure). The companies, people and projects in them are all made up. The app belongs to BusinessNext, and I left its logo out.</p>
     </div>
   </header>
 
