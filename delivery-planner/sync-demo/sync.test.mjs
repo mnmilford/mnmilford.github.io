@@ -1,4 +1,4 @@
-// Run with: node --test delivery-planner/sync.test.mjs
+// Run with: node --test delivery-planner/sync-demo/sync.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FIELDS, compare, compareField, resolve, sync } from './sync.js';

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Delivery Planner · The Z Dev Labs</title>
-<meta name="description" content="A demo of the sync behind Delivery Planner. Two teams edit the same project in two different tools. Press Sync and see how both keep their work.">
+<meta name="description" content="A tour of the project planning app I built at BusinessNext, tab by tab, with real screenshots and made-up projects.">
 <link rel="canonical" href="https://labs.thezdev.com/delivery-planner/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Delivery Planner">
-<meta property="og:description" content="A demo of the sync behind Delivery Planner. Two teams edit the same project in two different tools. Press Sync and see how both keep their work.">
+<meta property="og:description" content="A tour of the project planning app I built at BusinessNext, tab by tab, with real screenshots and made-up projects.">
 <meta property="og:url" content="https://labs.thezdev.com/delivery-planner/">
-<meta property="og:image" content="https://labs.thezdev.com/img/delivery-planner-og.png">
+<meta property="og:image" content="https://labs.thezdev.com/img/delivery-planner-tour-og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"%3E%3Crect width="32" height="32" rx="7" fill="%233A7D7B"/%3E%3Cpath d="M7 12h17l-5-5M25 20H8l5 5" fill="none" stroke="%23fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/%3E%3C/svg%3E'>
 <style>
@@ -47,68 +47,61 @@
   h1 { font-size: clamp(32px, 5vw, 44px); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 14px; }
   h2 { font-size: 22px; letter-spacing: -0.01em; margin: 0 0 12px; }
   .lede { color: var(--ink-2); font-size: 18px; max-width: 36em; margin: 0; }
+  h3 { font-size: 15px; margin: 0 0 4px; }
+  .facts { margin: 20px 0 0; color: var(--muted); font-size: 14px; }
+  .about { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 40px; margin: 28px 0 0; color: var(--ink-2); }
+  .about p { margin: 0; }
+  .about .note { grid-column: 1 / -1; font-size: 14px; border-left: 3px solid var(--brand); padding: 2px 0 2px 14px; }
 
-  :root { --warn: #8a4b00; --warn-bg: #fdf1de; --warn-line: #d9923b; }
-  @media (prefers-color-scheme: dark) { :root { --warn: #f2b768; --warn-bg: #35260f; --warn-line: #a8712c; } }
+  .tabs { position: sticky; top: 0; z-index: 2; background: var(--page); border-bottom: 1px solid var(--grid); }
+  .tabs div { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0 -10px; }
+  .tabs div::-webkit-scrollbar { display: none; }
+  .tabs a { flex: none; padding: 13px 10px 11px; font-size: 14px; font-weight: 600; color: var(--ink-2); text-decoration: none; border-bottom: 2px solid transparent; }
+  .tabs a:hover { color: var(--ink); }
+  .tabs a[aria-current] { color: var(--accent); border-color: var(--accent); }
+  .tabs a:focus-visible { outline-offset: -3px; }
 
-  button { font: inherit; font-size: 14px; font-weight: 600; line-height: 1; min-height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--raised); color: var(--ink); cursor: pointer; }
-  button:hover { border-color: var(--accent); }
-  .primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-  .primary:hover { filter: brightness(1.08); }
-
-  .bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 0; background: var(--page); }
-  .bar p { margin: 0 auto 0 0; font-weight: 600; }
-
-  .board { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
-  .heads, .row { display: grid; grid-template-columns: 1fr 1fr; }
-  .heads > div { padding: 14px 20px; }
-  .heads strong { display: block; font-size: 16px; }
-  .heads span { color: var(--muted); font-size: 14px; }
-  .heads, .row { position: relative; }
-  .heads::after, .row::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px solid var(--border); }
-  .row { border-top: 1px solid var(--border); }
-  .row h3 { grid-column: 1 / -1; margin: 0; padding: 14px 20px 0; font-size: 15px; font-weight: 650; }
-  .side { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 10px; padding: 8px 20px 16px; min-width: 0; }
-  .side .tool { display: none; }
-  .f { min-width: 0; }
-  .f label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
-  .f select { width: 100%; min-width: 0; height: 38px; font: inherit; font-size: 14px; color: var(--ink); background: var(--raised); border: 1px solid var(--border-strong); border-radius: 7px; padding: 0 8px; }
-  .f small { display: block; min-height: 18px; margin-top: 3px; font-size: 12px; color: transparent; }
-  .f.changed select { border-color: var(--accent); background: var(--accent-bg); font-weight: 600; }
-  .f.changed small { color: var(--accent); }
-  .f.held select { border-color: var(--warn-line); background: var(--warn-bg); font-weight: 600; }
-  .f.held small { color: var(--warn); }
-
-  .results { margin-top: 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 20px 24px; scroll-margin-top: 80px; }
-  .results:focus { outline: none; }
-  .results h2 { font-size: 18px; margin: 0 0 4px; }
-  .results h3 { font-size: 14px; margin: 18px 0 6px; color: var(--ink-2); }
-  .results ul { list-style: none; margin: 0; padding: 0; }
-  .results li { padding: 8px 0; border-top: 1px solid var(--grid); }
-  .results p { margin: 0; color: var(--ink-2); }
-  .results .lost { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--grid); }
-  .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .pick span { flex: 1 1 260px; }
-  .pick button { border-color: var(--warn-line); }
-
-  .story { max-width: 44em; margin-top: 56px; }
-  .story h2 { margin-top: 40px; }
-  .story p { color: var(--ink-2); margin: 0 0 14px; }
-  table.rules { width: 100%; border-collapse: collapse; margin: 4px 0 20px; font-size: 15px; }
-  .rules th { text-align: left; font-size: 13px; color: var(--muted); padding: 0 12px 8px 0; }
-  .rules td { border-top: 1px solid var(--grid); padding: 10px 12px 10px 0; color: var(--ink-2); vertical-align: top; }
+  .tab { padding: 56px 0 16px; scroll-margin-top: 24px; }
+  .tab + .tab { border-top: 1px solid var(--grid); margin-top: 40px; }
+  .eyebrow { font-size: 14px; font-weight: 600; color: var(--accent); margin: 0 0 6px; }
+  h2 { font-size: 28px; line-height: 1.2; letter-spacing: -0.015em; margin: 0 0 10px; }
+  .intro { color: var(--ink-2); font-size: 17px; max-width: 40em; margin: 0 0 28px; text-wrap: pretty; }
+  .shot { margin: 28px 0; }
+  .shot a { display: block; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border-strong); box-shadow: var(--shadow); cursor: zoom-in; }
+  .shot img { display: block; width: 100%; height: auto; }
+  figcaption { margin-top: 10px; font-size: 14px; color: var(--muted); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .pair .shot { margin: 0; }
+  .details { list-style: none; margin: 28px 0 36px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 20px 40px; }
+  .details p { margin: 0; color: var(--ink-2); font-size: 15px; }
+  .try { display: flex; align-items: center; gap: 24px; margin: 36px 0 0; padding: 20px 24px; background: var(--accent-bg); border-radius: var(--radius); }
+  .try div { flex: 1; }
+  .try h3 { font-size: 17px; }
+  .try p { margin: 0; color: var(--ink-2); }
+  .button { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 15px; text-decoration: none; }
+  .button:hover { filter: brightness(1.08); }
+  .how p { color: var(--ink-2); max-width: 42em; margin: 0 0 14px; }
   footer { padding: 40px 0 64px; color: var(--muted); font-size: 14px; }
   footer a { color: var(--ink-2); }
-  @media (max-width: 860px) {
-    .heads { display: none; }
-    .row { grid-template-columns: 1fr; }
-    .side { padding: 8px 16px 10px; column-gap: 8px; grid-template-columns: 1fr 1.15fr 1.6fr; }
-    .row::after { display: none; }
-    .side .tool { display: block; grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: var(--ink-2); }
-    .row h3 { padding: 14px 16px 0; }
-    .f select { font-size: 16px; height: 44px; padding: 0 4px; }
-    button { min-height: 44px; }
-    .bar p { flex-basis: 100%; }
+
+  dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(12, 12, 12, 0.94); color: #f0efec; }
+  dialog[open] { display: grid; grid-template-rows: auto 1fr; }
+  dialog .top { display: flex; align-items: center; gap: 16px; padding: 10px 16px; font-size: 14px; }
+  dialog .top p { margin: 0; flex: 1; }
+  dialog button { font: inherit; font-weight: 600; min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.3); background: transparent; color: inherit; cursor: pointer; }
+  dialog button:hover { background: rgba(255, 255, 255, 0.12); }
+  dialog button:focus-visible { outline-color: #6cc0bc; }
+  dialog .stage { overflow: auto; padding: 0 16px 16px; min-height: 0; display: flex; }
+  dialog img { margin: auto; max-width: 100%; max-height: 100%; border-radius: 8px; cursor: zoom-in; }
+  dialog.zoomed img { max-width: none; max-height: none; width: 1600px; cursor: zoom-out; }
+
+  @media (max-width: 760px) {
+    .about, .details, .pair { grid-template-columns: 1fr; }
+    .try { flex-direction: column; align-items: stretch; }
+    .try .button { justify-content: center; }
+    .tab { padding-top: 40px; }
+    h2 { font-size: 24px; }
+    dialog .top .hint { display: none; }
   }
 </style>
 </head>
@@ -118,57 +111,265 @@
     <a href="../"><i aria-hidden="true">Z</i>Labs</a><span aria-hidden="true">/</span>Delivery Planner
   </nav>
   <header>
-    <h1>Sync two plans without losing anyone's work.</h1>
-    <p class="lede">This is a demo of the sync behind Delivery Planner, an app I built at work. The project manager keeps a plan. The team works from a board. It's Tuesday morning, and both have changed since last night's sync. Press Sync and see what happens to each edit.</p>
+    <h1>Delivery Planner</h1>
+    <p class="lede">A project planning app I built at BusinessNext for the team that runs customer implementations. It plans the work, stays in step with Azure DevOps, and shows when a project is drifting from what was agreed.</p>
+    <p class="facts">August to December 2026 · 78 releases in 12 weeks · 700+ automated tests · used daily by the implementation team</p>
+    <div class="about">
+      <p>It started small. We laid out each new project in an Excel workbook, uploaded it to Azure DevOps as the starting structure, and that was the workbook's whole job. The app was only meant to make that step easier.</p>
+      <p>Then the team started using it every day, and I kept seeing what we needed next. I decided what to build, wrote the specs, directed AI coding agents, and reviewed every change.</p>
+      <p class="note">These are screenshots of the real app, where it's labeled WBS Planner (WBS is short for work breakdown structure). The companies, people and projects in them are all made up. The app belongs to BusinessNext, and I left its logo out of the screenshots.</p>
+    </div>
   </header>
 
+  <nav class="tabs" aria-label="Parts of the app">
+    <div>
+      <a href="#home">Home</a>
+      <a href="#plan">Plan</a>
+      <a href="#gantt">Gantt</a>
+      <a href="#stand-up">Stand-up</a>
+      <a href="#status-report">Status Report</a>
+      <a href="#sync">DevOps sync</a>
+      <a href="#templates">Templates</a>
+      <a href="#access">Access</a>
+      <a href="#guide">Guide and changelog</a>
+      <a href="#dark-mode">Dark mode</a>
+      <a href="#how">How I built it</a>
+    </div>
+  </nav>
+
   <main>
-    <section aria-label="Demo">
-      <div class="bar">
-        <p id="count" role="status"></p>
-        <button type="button" id="reset">Start over</button>
-        <button type="button" id="sync" class="primary">Sync</button>
-      </div>
-      <div class="board" id="board">
-        <div class="heads">
-          <div><strong>Project plan</strong><span>Edited by the project manager</span></div>
-          <div><strong>Team board</strong><span>Edited by the people doing the work</span></div>
+      <section id="home" class="tab">
+        <p class="eyebrow">Home</p>
+        <h2>Which projects need a decision?</h2>
+        <p class="intro">Home shows every project on one page, for the person who has to decide where to step in. The projects that need attention come first, each with its reasons spelled out.</p>
+        <figure class="shot">
+          <a href="img/home.webp"><img src="img/home-1200.webp" srcset="img/home-1200.webp 1200w, img/home.webp 2960w" sizes="(max-width: 1080px) calc(100vw - 48px), 1032px" width="2960" height="2480" alt="The Home tab. Two projects are off track, one is at risk and two are on track. Each flagged project lists its reasons, above a timeline comparing every project with its baseline." fetchpriority="high"></a>
+          <figcaption>Home, with six made-up projects.</figcaption>
+        </figure>
+        <ul class="details">
+          <li><h3>Nobody types in the health</h3><p>It's worked out from the schedule: how late the finish is against the agreed dates, and how far progress is behind where it should be today. Each person can change the thresholds for their own view.</p></li>
+          <li><h3>It checks the status report too</h3><p>The museum project's report still says Green while its schedule is 16 working days late. Home points that out.</p></li>
+          <li><h3>Four ways to chart it</h3><p>Timeline is the one shown here. The others compare how late each project is, how far along it is, and both at once.</p></li>
+          <li><h3>Three finish dates</h3><p>Each project shows the date that was agreed, the date the plan now gives, and the date on the team's DevOps board. When they disagree, you can see it.</p></li>
+        </ul>
+        <figure class="shot">
+          <a href="img/home-table.webp"><img src="img/home-table-1200.webp" srcset="img/home-table-1200.webp 1200w, img/home-table.webp 2384w" sizes="(max-width: 1080px) calc(100vw - 48px), 1032px" width="2384" height="1874" alt="The project table on Home, with one project expanded to show the baseline, plan and DevOps finish dates for each feature." loading="lazy"></a>
+          <figcaption>Any project opens up to show which feature is causing the slip.</figcaption>
+        </figure>
+      </section>
+
+      <section id="plan" class="tab">
+        <p class="eyebrow">Plan</p>
+        <h2>A grid with a scheduler underneath</h2>
+        <p class="intro">This is where the work gets laid out: phases, features, backlog items and tasks. It edits like a spreadsheet, but the dates are calculated. Change one estimate and everything that depends on it moves.</p>
+        <figure class="shot">
+          <a href="img/plan.webp"><img src="img/plan-1200.webp" srcset="img/plan-1200.webp 1200w, img/plan.webp 2960w" sizes="(max-width: 1080px) calc(100vw - 48px), 1032px" width="2960" height="1800" alt="The Plan tab: a grid of work items nested under phases and features, with type, state, owner, estimate, hours and percent done." loading="lazy"></a>
+          <figcaption>The plan. Red titles are on the critical path, so a delay there delays the whole project.</figcaption>
+        </figure>
+        <ul class="details">
+          <li><h3>Dates come from the work</h3><p>You enter hours and what each task waits on. The app works out the start and end dates and skips weekends and holidays.</p></li>
+          <li><h3>You can still pin a date</h3><p>Sometimes a customer sign-off just happens on the 14th. Pin it, and the app warns you if earlier work slips past the pin.</p></li>
+          <li><h3>Agreed dates get frozen</h3><p>Setting a baseline saves the dates everyone signed off on. After that, every row shows how many working days it has moved.</p></li>
+          <li><h3>Float tells you what can wait</h3><p>It's the number of working days a task can slip before the project's finish date moves.</p></li>
+        </ul>
+        <figure class="shot">
+          <a href="img/plan-dates.webp"><img src="img/plan-dates-1200.webp" srcset="img/plan-dates-1200.webp 1200w, img/plan-dates.webp 3320w" sizes="(max-width: 1080px) calc(100vw - 48px), 1032px" width="3320" height="1800" alt="The Plan grid with its date columns showing: dependencies, lag, start, end, baseline end, variance in working days, and float." loading="lazy"></a>
+          <figcaption>The same plan with the columns rearranged to show dependencies, dates, variance and float.</figcaption>
+        </figure>
+        <figure class="shot">
+          <a href="img/plan-mass.webp"><img src="img/plan-mass-1200.webp" srcset="img/plan-mass-1200.webp 1200w, img/plan-mass.webp 2464w" sizes="(max-width: 1080px) calc(100vw - 48px), 1032px" width="2464" height="1440" alt="Four tasks selected in the Plan grid with the Mass update menu open: set value, add as dependencies, depend on another item, clone, move, and mark for deletion." loading="lazy"></a>
+          <figcaption>Bulk edits. Changing 40 rows one at a time gets old fast, and one undo reverses the whole batch.</figcaption>
+        </figure>
+      </section>
+
+      <section id="gantt" class="tab">
+        <p class="eyebrow">Gantt</p>
+        <h2>How far has it moved?</h2>
+        <p class="intro">The Gantt chart draws the plan next to the dates that were agreed. The thin gray bar is the baseline and the thick one is the plan today, so a slip is easy to see.</p>
+        <figure class="shot">
+          <a href="img/gantt.webp"><img src="img/gantt-1200.webp" srcset="img/gantt-1200.webp 1200w, img/gantt.webp 2960w" sizes="(max-width: 1080px) calc(100vw - 48px), 1032px" width="2960" height="1980" alt="The Gantt tab: tasks grouped by iteration, each with a gray baseline bar above a colored bar for current dates. Most are three working days late." loading="lazy"></a>
+          <figcaption>One late task early on pushed most of this project back three days.</figcaption>
+        </figure>
+        <ul class="details">
+          <li><h3>Color means late or early</h3><p>Red bars finish after their baseline and green bars before it. The shade gets darker as the gap grows, so a one-day slip doesn't look like a three-week one.</p></li>
+          <li><h3>Finished work fades</h3><p>Anything done is dimmed, which leaves the open work standing out.</p></li>
+          <li><h3>Hover to see what's connected</h3><p>Pointing at a task draws arrows to the work it waits on. Right-click edits it without leaving the chart.</p></li>
+          <li><h3>Group it either way</h3><p>By iteration for the team, or by phase and feature for the project manager.</p></li>
+        </ul>
+        <figure class="shot">
+          <a href="img/workload.webp"><img src="img/workload-1200.webp" srcset="img/workload-1200.webp 1200w, img/workload.webp 2624w" sizes="(max-width: 1080px) calc(100vw - 48px), 1032px" width="2624" height="816" alt="The Workload view: planned hours per person per week, tinted green, amber or red against the hours available that week." loading="lazy"></a>
+          <figcaption>Workload uses the same plan to show who is overbooked, and in which week. Weeks with a holiday have fewer hours to give.</figcaption>
+        </figure>
+      </section>
+
+      <section id="stand-up" class="tab">
+        <p class="eyebrow">Stand-up</p>
+        <h2>What do we need to talk about today?</h2>
+        <p class="intro">This tab follows the agenda of a daily stand-up: what should have started, what's due soon, what's overdue, and what's in progress but hasn't been touched since yesterday.</p>
+        <figure class="shot">
+          <a href="img/standup.webp"><img src="img/standup-1200.webp" srcset="img/standup-1200.webp 1200w, img/standup.webp 2960w" sizes="(max-width: 1080px) calc(100vw - 48px), 1032px" width="2960" height="2480" alt="The Stand-up tab, with counts of tasks by person and module above a list of each task’s owner, dates, remaining hours and downstream work." loading="lazy"></a>
+          <figcaption>The counts show where the work is piling up. In the app, clicking a number lists only those tasks.</figcaption>
+        </figure>
+        <ul class="details">
+          <li><h3>It shows what a delay would hit</h3><p>Each task lists how many later tasks are waiting on it. A late task with nothing behind it can wait. One with eight tasks behind it can't.</p></li>
+          <li><h3>Or go person by person</h3><p>Switch the view and each person's tasks come up together, in the same agenda order.</p></li>
+          <li><h3>It tells you how fresh it is</h3><p>The date of the last pull from DevOps sits at the top, and turns amber when it's more than 18 hours old.</p></li>
+        </ul>
+      </section>
+
+      <section id="status-report" class="tab">
+        <p class="eyebrow">Status Report</p>
+        <h2>The weekly customer review</h2>
+        <p class="intro">The report the project manager walks a customer through each week. It has its own phases, risks, change requests and action items, and the project manager writes it rather than having it filled in from the plan.</p>
+        <figure class="shot">
+          <a href="img/status-report.webp"><img src="img/status-report-1200.webp" srcset="img/status-report-1200.webp 1200w, img/status-report.webp 2960w" sizes="(max-width: 1080px) calc(100vw - 48px), 1032px" width="2960" height="2370" alt="The Status Report editor on its Project Status tab, with a phase table and a timeline of planned against actual dates." loading="lazy"></a>
+          <figcaption>The project manager's view, with editing controls.</figcaption>
+        </figure>
+        <figure class="shot">
+          <a href="img/client-view.webp"><img src="img/client-view-1200.webp" srcset="img/client-view-1200.webp 1200w, img/client-view.webp 2880w" sizes="(max-width: 1080px) calc(100vw - 48px), 1032px" width="2880" height="1800" alt="The customer’s view of the same report: overall health, current milestone, accomplishments, next steps and asks, with no editing controls." loading="lazy"></a>
+          <figcaption>The customer's view of the same report, in a window of its own.</figcaption>
+        </figure>
+        <ul class="details">
+          <li><h3>One window to share on the call</h3><p>The pop-out has no menus and no other projects' names in it. Edits made in the main window show up there within a second.</p></li>
+          <li><h3>Internal details stay internal</h3><p>Any section can be hidden from the customer. The hours behind a change request are marked Internal and left out unless you turn them on.</p></li>
+          <li><h3>Every week can be saved</h3><p>A saved version is a frozen copy, so you can go back to exactly what the customer saw. It prints too.</p></li>
+          <li><h3>Actions can become tasks</h3><p>An action item can be linked to a task in the plan, or turned into a new one.</p></li>
+        </ul>
+      </section>
+
+      <section id="sync" class="tab">
+        <p class="eyebrow">DevOps sync</p>
+        <h2>Two tools, one plan</h2>
+        <p class="intro">The team does its daily work in Azure DevOps (“ADO” on screen). The project manager plans here. Both sides change every day, so keeping them in step without losing anyone's edits was the hard part of this app.</p>
+        <div class="pair">
+        <figure class="shot half">
+          <a href="img/pull-activity.webp"><img src="img/pull-activity-1200.webp" srcset="img/pull-activity-1200.webp 1200w, img/pull-activity.webp 1720w" sizes="(max-width: 760px) calc(100vw - 48px), 510px" width="1720" height="2120" alt="The pull window’s Team activity tab: a written summary of the last 19 hours, then progress for each feature with what to watch." loading="lazy"></a>
+          <figcaption>What the team did since the last pull, written out in sentences.</figcaption>
+        </figure>
+        <figure class="shot half">
+          <a href="img/pull-changes.webp"><img src="img/pull-changes-1200.webp" srcset="img/pull-changes-1200.webp 1200w, img/pull-changes.webp 1720w" sizes="(max-width: 760px) calc(100vw - 48px), 510px" width="1720" height="2156" alt="The pull window’s Changes tab: a new task, a date moved in DevOps, a conflict where both sides changed the owner, and an unsynced edit that is kept." loading="lazy"></a>
+          <figcaption>What would change in the plan, including one conflict.</figcaption>
+        </figure>
         </div>
-      </div>
-      <div class="results" id="results" tabindex="-1" hidden></div>
-      <p class="note" style="color:var(--muted);font-size:14px">Everything here is editable, so change anything on either side and sync again. The project and the people are made up.</p>
-    </section>
+        <ul class="details">
+          <li><h3>Nothing changes until you say so</h3><p>Both directions show a preview first, and you can untick anything you don't want.</p></li>
+          <li><h3>Edits you haven't sent are safe</h3><p>The app remembers what DevOps said last time. That's how it can tell their change from yours, one field at a time.</p></li>
+          <li><h3>Conflicts go to a person</h3><p>If both sides changed the same field, it keeps yours, shows you both values and lets you pick.</p></li>
+          <li><h3>Both directions can be undone</h3><p>Pulls and syncs are each kept in a history you can reverse.</p></li>
+        </ul>
+        <figure class="shot">
+          <a href="img/sync.webp"><img src="img/sync-1200.webp" srcset="img/sync-1200.webp 1200w, img/sync.webp 2960w" sizes="(max-width: 1080px) calc(100vw - 48px), 1032px" width="2960" height="2160" alt="The Sync to ADO tab, listing each pending change grouped by phase, feature and backlog item, with old and new values and a tick box." loading="lazy"></a>
+          <figcaption>Sending changes the other way. Old and new values are listed for every item before anything leaves the app.</figcaption>
+        </figure>
+        <aside class="try"><div><h3>Try the sync yourself</h3><p>I built a small demo of just this idea. Edit the same project on both sides, press Sync, and see what it does with each change.</p></div><a class="button" href="sync-demo/">Open the sync demo</a></aside>
+      </section>
 
-    <section class="story">
-      <h2>How it decides</h2>
-      <p>If you only compare the two copies, you can see that they differ, but you can't tell who changed what. So the sync also remembers what both sides said last time. With that third copy, there are only four cases:</p>
-      <table class="rules">
-        <thead><tr><th scope="col">Since the last sync</th><th scope="col">What it does</th></tr></thead>
-        <tbody>
-          <tr><td>Only the plan changed</td><td>Send it to the board</td></tr>
-          <tr><td>Only the board changed</td><td>Bring it into the plan</td></tr>
-          <tr><td>Both made the same change</td><td>Nothing to move</td></tr>
-          <tr><td>Both changed it differently</td><td>Leave both alone and ask a person</td></tr>
-        </tbody>
-      </table>
-      <p>It checks each field separately. One person can move a date while another marks the same task done, and both edits survive.</p>
-      <p>An unsettled conflict doesn't hold up the rest. The safe changes go through, and the conflict comes back on every sync until someone picks a side.</p>
+      <section id="templates" class="tab">
+        <p class="eyebrow">Templates</p>
+        <h2>Starting a new project</h2>
+        <p class="intro">This is the job the app was first built for. New projects tend to share a lot of the same work, so the team keeps a library of reusable pieces and builds a plan from them in six steps.</p>
+        <figure class="shot">
+          <a href="img/builder.webp"><img src="img/builder-1200.webp" srcset="img/builder-1200.webp 1200w, img/builder.webp 2782w" sizes="(max-width: 1080px) calc(100vw - 48px), 1032px" width="2782" height="1584" alt="The Assignments step of the plan builder: each feature’s work is assigned to a person by role, with total hours per person along the bottom." loading="lazy"></a>
+          <figcaption>Step four of six. The hours per person update as you change who does what.</figcaption>
+        </figure>
+        <ul class="details">
+          <li><h3>Templates use roles</h3><p>A task says “Developer” or “Tester.” You pick who plays each role on this project, and the app spreads the hours across them.</p></li>
+          <li><h3>The order comes with it</h3><p>Each piece knows what it starts after, so the new plan has working dates from the start.</p></li>
+          <li><h3>Editing the library is safe</h3><p>Building a plan copies the pieces in. Changing a template later never touches a plan that already exists.</p></li>
+        </ul>
+      </section>
 
-      <h2>Where this comes from</h2>
-      <p>I had to solve this for real in Delivery Planner, the app I built at BusinessNext. It started small. We laid out each new project in an Excel workbook, uploaded it to Azure DevOps as the starting structure, and that was the workbook's whole job. The app was only meant to make that first step easier.</p>
-      <p>Then the team started using it, and I kept seeing what we needed next. So I added the two-way sync, bulk edits, a Gantt chart, a Stand-up tab for going through open tasks each day, a changelog, and a user guide inside the app.</p>
-      <p>The sync was the hard part. It had to bring in DevOps updates every day without wiping out edits people hadn't sent yet.</p>
-      <p>The app itself belongs to BusinessNext, so what you see here isn't it. This demo is new code, built with AI agents, to show the idea on its own.</p>
+      <section id="access" class="tab">
+        <p class="eyebrow">Access</p>
+        <h2>Who can do what</h2>
+        <p class="intro">Everyone has a login and a role. An administrator sets what each role can see and change, tab by tab.</p>
+        <figure class="shot">
+          <a href="img/roles.webp"><img src="img/roles-1200.webp" srcset="img/roles-1200.webp 1200w, img/roles.webp 2960w" sizes="(max-width: 1080px) calc(100vw - 48px), 1032px" width="2960" height="2000" alt="The Access Roles tab comparing four roles, Administrator, Member, Viewer and a custom Report Editor, across every part of the app." loading="lazy"></a>
+          <figcaption>Three roles come built in. Report Editor is a custom one: it can update the report but only look at the plan.</figcaption>
+        </figure>
+        <ul class="details">
+          <li><h3>One editor at a time</h3><p>The first person into a plan can edit it, and everyone else watches live. If they walk away, the lock lets go after about 90 seconds.</p></li>
+          <li><h3>The small admin jobs are covered</h3><p>Administrators add people, reset passwords and remove old projects from inside the app.</p></li>
+        </ul>
+      </section>
 
-      <h2>What a real one also needs</h2>
-      <p>This page keeps to one idea. A production version also has to handle tasks that are added or deleted, show a preview before it sends anything, respect permissions, and recover when the other system goes down halfway through.</p>
-      <p>The <a href="https://github.com/mnmilford/mnmilford.github.io/blob/master/delivery-planner/sync.js">sync logic</a> is one short file. Its <a href="https://github.com/mnmilford/mnmilford.github.io/blob/master/delivery-planner/sync.test.mjs">tests</a> include 5,000 rounds of random edits, checking that none disappear.</p>
-    </section>
+      <section id="guide" class="tab">
+        <p class="eyebrow">Guide and changelog</p>
+        <h2>So nobody has to ask me</h2>
+        <p class="intro">The user guide lives inside the app and gets updated in the same change as the feature it describes. The changelog says what's new in everyday language, and links to the page that explains it.</p>
+        <figure class="shot">
+          <a href="img/guide.webp"><img src="img/guide-1200.webp" srcset="img/guide-1200.webp 1200w, img/guide.webp 2960w" sizes="(max-width: 1080px) calc(100vw - 48px), 1032px" width="2960" height="1800" alt="The User Guide tab, open at How Your Edits Survive a Pull, with a diagram of the four possible outcomes." loading="lazy"></a>
+          <figcaption>The guide explains the sync with a diagram and plain examples.</figcaption>
+        </figure>
+        <figure class="shot">
+          <a href="img/changelog.webp"><img src="img/changelog-1200.webp" srcset="img/changelog-1200.webp 1200w, img/changelog.webp 2960w" sizes="(max-width: 1080px) calc(100vw - 48px), 1032px" width="2960" height="1800" alt="The Changelog tab: dated releases with entries tagged New and Docs." loading="lazy"></a>
+          <figcaption>The changelog. Docs entries link straight to the guide.</figcaption>
+        </figure>
+      </section>
+
+      <section id="dark-mode" class="tab">
+        <p class="eyebrow">Dark mode</p>
+        <h2>Easier on the eyes</h2>
+        <p class="intro">Dark mode has a slider for how dark it gets, and each person's choice is remembered. The customer's report window always stays light.</p>
+        <figure class="shot">
+          <a href="img/dark.webp"><img src="img/dark-1200.webp" srcset="img/dark-1200.webp 1200w, img/dark.webp 2960w" sizes="(max-width: 1080px) calc(100vw - 48px), 1032px" width="2960" height="1980" alt="The Gantt tab in dark mode." loading="lazy"></a>
+          <figcaption>The same Gantt chart in dark mode.</figcaption>
+        </figure>
+      </section>
+
+      <section id="how" class="tab how">
+        <p class="eyebrow">How I built it</p>
+        <h2>Specs, agents and a lot of reviewing</h2>
+        <p>I was the product owner and lead builder. I wrote the specs: what a feature should do, what must never break, and how we'd know it worked. AI coding agents (Claude Code and OpenAI Codex) wrote the code from that, and I reviewed every change.</p>
+        <p>The team had a working version in the first week. Most of what's on this page came later, as I saw what the team needed.</p>
+        <p>The app writes to the board a whole team works from, so I was careful with releases. Automated tests run against a stand-in for DevOps, never the real one. Each release went to a staging copy first, and nothing went live until it was approved there.</p>
+        <p>The screenshots were made the same way. It's the real app, connected to a pretend DevOps board, planning new tills for a tea shop chain that doesn't exist.</p>
+      </section>
   </main>
   <footer>
-    Built by Michael Milford with AI agents · <a href="../">All builds</a>
+    Built by Michael Milford with AI agents · <a href="sync-demo/">Sync demo</a> · <a href="../">All builds</a>
   </footer>
 </div>
-<script type="module" src="demo.js"></script>
+
+<dialog id="viewer" aria-label="Screenshot">
+  <div class="top"><p id="caption"></p><span class="hint">Click the image to zoom</span><button type="button" id="close">Close</button></div>
+  <div class="stage"><img alt=""></div>
+</dialog>
+<script>
+  // Without JavaScript the screenshots are plain links to the full-size files.
+  const viewer = document.getElementById('viewer');
+  const big = viewer.querySelector('img');
+  document.querySelectorAll('.shot a').forEach((link) => link.addEventListener('click', (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || !viewer.showModal) return;
+    event.preventDefault();
+    big.src = link.href;
+    big.alt = link.querySelector('img').alt;
+    document.getElementById('caption').textContent = link.parentElement.querySelector('figcaption').textContent;
+    viewer.classList.remove('zoomed');
+    viewer.showModal();
+  }));
+  big.addEventListener('click', () => viewer.classList.toggle('zoomed'));
+  document.getElementById('close').addEventListener('click', () => viewer.close());
+  viewer.querySelector('.stage').addEventListener('click', (event) => { if (event.target !== big) viewer.close(); });
+  viewer.addEventListener('close', () => big.removeAttribute('src'));
+
+  // Mark the section being read in the tab bar.
+  const tabs = [...document.querySelectorAll('.tabs a')];
+  const sections = tabs.map((tab) => document.querySelector(tab.hash));
+  let current;
+  function mark() {
+    let i = sections.findLastIndex((section) => section.getBoundingClientRect().top < innerHeight * 0.35);
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = sections.length - 1;
+    if (tabs[i] === current) return;
+    current?.removeAttribute('aria-current');
+    current = tabs[i];
+    if (!current) return;
+    current.setAttribute('aria-current', 'true');
+    const strip = current.parentElement;
+    strip.scrollLeft = current.offsetLeft - strip.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2;
+  }
+  addEventListener('scroll', mark, { passive: true });
+  mark();
+</script>
 </body>
 </html>
